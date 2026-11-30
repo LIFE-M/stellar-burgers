@@ -12,8 +12,13 @@ import { useDispatch, useSelector } from '@services/store';
 
 import type { TIngredient } from '@utils-types';
 
-export const OrderInfo = (): React.JSX.Element => {
+type OrderInfoProps = {
+  isModal?: boolean;
+};
+
+export const OrderInfo = ({ isModal = false }: OrderInfoProps): React.JSX.Element => {
   const { number } = useParams();
+  const isValidNumber = !Number.isNaN(Number(number));
   const dispatch = useDispatch();
 
   const orderData = useSelector(selectOrderDetails);
@@ -21,10 +26,10 @@ export const OrderInfo = (): React.JSX.Element => {
   const error = useSelector(selectOrderDetailsError);
 
   useEffect(() => {
-    if (number) {
+    if (isValidNumber) {
       void dispatch(getOrderByNumber(Number(number)));
     }
-  }, [dispatch, number]);
+  }, [dispatch, number, isValidNumber]);
 
   const orderInfo = useMemo(() => {
     if (!orderData || !ingredients.length) return null;
@@ -65,6 +70,10 @@ export const OrderInfo = (): React.JSX.Element => {
     };
   }, [orderData, ingredients]);
 
+  if (!isValidNumber) {
+    return <p className="text text_type_main-default">Некорректный номер заказа</p>;
+  }
+
   if (error) {
     return <p className="text text_type_main-default">{error}</p>;
   }
@@ -73,5 +82,14 @@ export const OrderInfo = (): React.JSX.Element => {
     return <Preloader />;
   }
 
-  return <OrderInfoUI orderInfo={orderInfo} />;
+  return (
+    <>
+      {!isModal && (
+        <p className="text text_type_digits-default" style={{ textAlign: 'center' }}>
+          #{number?.padStart(6, '0')}
+        </p>
+      )}
+      <OrderInfoUI orderInfo={orderInfo} />
+    </>
+  );
 };

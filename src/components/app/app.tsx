@@ -79,7 +79,11 @@ const RouteComponent = (): React.JSX.Element => {
   const navigate = useNavigate();
   const state = location.state as { background?: Location } | null;
   const background = state?.background;
-  const orderNumber = location.pathname.split('/').filter(Boolean).pop();
+  const orderNumber = location.pathname
+    .split('/')
+    .filter(Boolean)
+    .pop()
+    ?.padStart(6, '0');
   const handleClose = (): void => {
     void navigate(-1);
   };
@@ -151,9 +155,6 @@ const RouteComponent = (): React.JSX.Element => {
           path="/feed/:number"
           element={
             <div className={styles.detailPageWrap}>
-              <h2 className={`${styles.detailHeader} text text_type_digits-default`}>
-                #{orderNumber}
-              </h2>
               <OrderInfo />
             </div>
           }
@@ -163,9 +164,6 @@ const RouteComponent = (): React.JSX.Element => {
           element={
             <ProtectedRoute>
               <div className={styles.detailPageWrap}>
-                <h2 className={`${styles.detailHeader} text text_type_digits-default`}>
-                  #{orderNumber}
-                </h2>
                 <OrderInfo />
               </div>
             </ProtectedRoute>
@@ -187,7 +185,7 @@ const RouteComponent = (): React.JSX.Element => {
             path="/feed/:number"
             element={
               <Modal title={`#${orderNumber}`} onClose={handleClose}>
-                <OrderInfo />
+                <OrderInfo isModal />
               </Modal>
             }
           />
@@ -196,7 +194,7 @@ const RouteComponent = (): React.JSX.Element => {
             element={
               <ProtectedRoute>
                 <Modal title={`#${orderNumber}`} onClose={handleClose}>
-                  <OrderInfo />
+                  <OrderInfo isModal />
                 </Modal>
               </ProtectedRoute>
             }

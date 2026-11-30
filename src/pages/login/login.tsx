@@ -1,4 +1,4 @@
-import { loginUser, selectUserError } from '@slices/userSlice';
+import { loginUser, selectLoginError } from '@slices/userSlice';
 import { LoginUI } from '@ui-pages';
 import { type SyntheticEvent, useState } from 'react';
 
@@ -8,7 +8,7 @@ export const Login = (): React.JSX.Element => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const dispatch = useDispatch();
-  const error = useSelector(selectUserError);
+  const error = useSelector(selectLoginError);
 
   const handleSubmit = (e: SyntheticEvent): void => {
     e.preventDefault();

@@ -1,4 +1,4 @@
-import { selectUser, selectUserError, updateUser } from '@slices/userSlice';
+import { selectUser, selectUpdateUserError, updateUser } from '@slices/userSlice';
 import { ProfileUI } from '@ui-pages';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 
@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from '@services/store';
 export const Profile = (): React.JSX.Element => {
   const dispatch = useDispatch();
   const user = useSelector(selectUser);
-  const error = useSelector(selectUserError);
+  const error = useSelector(selectUpdateUserError);
 
   const [formValue, setFormValue] = useState({
     name: user?.name ?? '',
