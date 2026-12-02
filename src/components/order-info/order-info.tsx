@@ -18,7 +18,7 @@ type OrderInfoProps = {
 
 export const OrderInfo = ({ isModal = false }: OrderInfoProps): React.JSX.Element => {
   const { number } = useParams();
-  const isValidNumber = !Number.isNaN(Number(number));
+  const isValidNumber = number && /^\d+$/.test(number);
   const dispatch = useDispatch();
 
   const orderData = useSelector(selectOrderDetails);
