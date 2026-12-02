@@ -1,23 +1,36 @@
+import { selectIngredients } from '@slices/ingredientsSlice';
+import {
+  getOrderByNumber,
+  selectOrderDetails,
+  selectOrderDetailsError,
+} from '@slices/orderSlice';
 import { Preloader, OrderInfoUI } from '@ui';
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+
+import { useDispatch, useSelector } from '@services/store';
 
 import type { TIngredient } from '@utils-types';
 
-export const OrderInfo = (): React.JSX.Element => {
-  /** TODO: взять переменные orderData и ingredients из стора */
-  const orderData = {
-    createdAt: '',
-    ingredients: [],
-    _id: '',
-    status: '',
-    name: '',
-    updatedAt: 'string',
-    number: 0,
-  };
+type OrderInfoProps = {
+  isModal?: boolean;
+};
 
-  const ingredients: TIngredient[] = [];
+export const OrderInfo = ({ isModal = false }: OrderInfoProps): React.JSX.Element => {
+  const { number } = useParams();
+  const isValidNumber = number && /^\d+$/.test(number);
+  const dispatch = useDispatch();
 
-  /* Готовим данные для отображения */
+  const orderData = useSelector(selectOrderDetails);
+  const ingredients = useSelector(selectIngredients);
+  const error = useSelector(selectOrderDetailsError);
+
+  useEffect(() => {
+    if (isValidNumber) {
+      void dispatch(getOrderByNumber(Number(number)));
+    }
+  }, [dispatch, number, isValidNumber]);
+
   const orderInfo = useMemo(() => {
     if (!orderData || !ingredients.length) return null;
 
@@ -57,9 +70,26 @@ export const OrderInfo = (): React.JSX.Element => {
     };
   }, [orderData, ingredients]);
 
+  if (!isValidNumber) {
+    return <p className="text text_type_main-default">Некорректный номер заказа</p>;
+  }
+
+  if (error) {
+    return <p className="text text_type_main-default">{error}</p>;
+  }
+
   if (!orderInfo) {
     return <Preloader />;
   }
 
-  return <OrderInfoUI orderInfo={orderInfo} />;
+  return (
+    <>
+      {!isModal && (
+        <p className="text text_type_digits-default" style={{ textAlign: 'center' }}>
+          #{number?.padStart(6, '0')}
+        </p>
+      )}
+      <OrderInfoUI orderInfo={orderInfo} />
+    </>
+  );
 };
