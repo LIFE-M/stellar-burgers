@@ -40,9 +40,11 @@ test.describe('Конструктор бургера', () => {
   });
 
   test('Открытие и закрытие модального окна', async ({ page }) => {
-    await page.getByRole('link', { name: 'Краторная булка' }).click();
-
     const modal = page.locator('#modals');
+
+    await expect(modal.getByText('Детали ингредиента')).not.toBeVisible();
+
+    await page.getByRole('link', { name: 'Краторная булка' }).click();
 
     await expect(modal.getByText('Детали ингредиента')).toBeVisible();
     await expect(modal.getByText('Краторная булка N-200i')).toBeVisible();

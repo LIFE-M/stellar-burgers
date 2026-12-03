@@ -33,7 +33,7 @@ describe('Редюсер ингредиентов', () => {
 
   test('Начало загрузки', () => {
     const state = ingredientsReducer(
-      initialState,
+      { ...initialState, error: { message: 'Старая ошибка' } },
       getIngredients.pending('1', undefined)
     );
 
@@ -58,6 +58,6 @@ describe('Редюсер ингредиентов', () => {
     );
 
     expect(state.isLoading).toBe(false);
-    expect(state.error?.message).toBe('Ошибка');
+    expect(state.error).toEqual(expect.objectContaining({ message: 'Ошибка' }));
   });
 });
